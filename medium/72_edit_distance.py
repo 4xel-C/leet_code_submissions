@@ -30,8 +30,44 @@ exection -> execution (insert 'u')
 
 
 class Solution:
-    def minDistance(self, word1: str, word2: str) -> int: ...
+    def minDistance(self, word1: str, word2: str) -> int:
+        """Strategy: Build a 2D matrix fo size m * n, where matrix[m, n] defines the minimum
+        number of steps to transform subset word1[:m] into subset word2[:m].
+        """
+        m = len(word1)
+        n = len(word2)
+
+        result = [[0 for _ in range(n + 1)] for _ in range(m + 1)]
+
+        # initialize first line and column, transform 0 into word2[:m] require m steps
+        for i, row in enumerate(result):
+            row[0] = i
+
+        for col in range(len(result[0])):
+            result[0][col] = col
+
+        # Fill the grid with different possibilities
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                # 1) if letter m, n are equal, then no modification from the previous subset
+                if word1[i - 1] == word2[j - 1]:
+                    result[i][j] = result[i - 1][j - 1]
+
+                else:
+                    # 2) i not equal, then either addition, deletion or replacement, choosing the minimum steps
+                    addition = result[i - 1][j] + 1
+                    deletion = result[i][j - 1] + 1
+                    replacement = result[i - 1][j - 1] + 1
+
+                    result[i][j] = min(addition, deletion, replacement)
+
+        return result[m][n]
 
 
 if __name__ == "__main__":
     solver = Solution()
+
+    word1 = "horse"
+    word2 = "ros"
+
+    print(solver.minDistance(word1, word2))
